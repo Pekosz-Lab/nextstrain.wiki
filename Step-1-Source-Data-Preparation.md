@@ -318,7 +318,7 @@ starts with a label:
 | `Cannot find a run name in the file name runs/...` | Rename to `ConsensusIV##Run#.fasta` ([how the run name is read](#how-the-run-name-is-read)). An old combined `JHH_sequences.fasta` does not belong in `runs/`. |
 | `2 files are for the same run IV26Run8` | Keep one file per run. Ask the sequencing team if unsure which. |
 | `The folder runs/IV26Run8/ contains FASTA files` | You copied the whole run folder. Move the FASTA itself into `runs/`, remove the folder. |
-| `There are no run FASTA files in source_prep/runs/` / `The folder source_prep/runs/ does not exist` | Copy the run files from SharePoint. |
+| `There are no run FASTA files in source_prep/runs/` / `The folder source_prep/runs/ did not exist, so it was created (empty)` | Copy the run files from SharePoint into `source_prep/runs/`. |
 | `...: the file is empty` | Copy it again after it has fully downloaded (no cloud icon). |
 | `...: this is not a text FASTA file` / `does not start with a FASTA header` | Another program changed it. Copy the original again. |
 | `...: no usable sequences in this file` / `... does not look like a JHH consensus FASTA` | Wrong file. Copy the consensus FASTA of that run. |

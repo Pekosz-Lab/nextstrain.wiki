@@ -134,7 +134,10 @@ This one command:
    [`workflow/envs/environment.yml`](https://github.com/Pekosz-Lab/nextstrain/blob/main/workflow/envs/environment.yml),
    with strict conda-forge/bioconda channel priority.
 2. Turns on the data-protection git hooks for your clone
-   (`git config core.hooksPath .githooks`; see [Data Protection](Data-Protection)).
+   (`git config core.hooksPath .githooks`; see [Data Protection](Data-Protection)),
+   and creates the empty drag-and-drop folders `source_prep/runs/` and
+   `source_prep/output/` ([Step 1](Step-1-Source-Data-Preparation)). Git never
+   tracks them because they hold private data.
 3. Checks every tool (Snakemake, augur, Nextclade, MAFFT, IQ-TREE, seqkit,
    BLAST, csvtk) and Python package, and runs tiny alignment, tree, BLAST and
    report tests. Wait for **`All N checks passed`**.
