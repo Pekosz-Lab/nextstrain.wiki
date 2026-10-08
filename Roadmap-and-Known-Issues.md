@@ -1,10 +1,18 @@
 # Roadmap & Known Issues
 
-**What is this?** Where the pipeline came from, what is planned, and known
+### What is this?
+
+Where the pipeline came from, what is planned, and known
 problems waiting for a fix.
-**Why does it matter?** So nobody is surprised by a known bug, and new
+
+### Why does it matter?
+
+So nobody is surprised by a known bug, and new
 contributors can pick something useful to work on.
-**What do I do?** Before starting new work, check here; fix items as
+
+### What do I do?
+
+Before starting new work, check here; fix items as
 separate, reviewed changes ([Best Practices](Best-Practices#change-tiers)) and
 update this page.
 
@@ -28,7 +36,10 @@ timeline
   concatenated genome builds for H1N1 and H3N2.
 - **October 2026:** single-script surveillance report (HTML + PowerPoint)
   replacing `build-reports.py`/`render-reports.qmd`; standalone conda
-  environment replacing the Nextstrain Docker runtime; run provenance and run
+  environment replacing the Nextstrain Docker runtime (local `nextstrain view`
+  was hard to reach on `localhost`, especially on WSL, and the Docker image
+  may not include the reports' extra dependencies; see
+  [Getting Started](Getting-Started#why-conda-and-not-docker)); run provenance and run
   reports; GISAID/JHH data guard; `prepare_source.py` replacing manual source
   preparation.
 

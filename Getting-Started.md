@@ -1,14 +1,22 @@
 # Getting Started
 
-**What is this?** A one-time setup of your computer: the code, one conda
+### What is this?
+
+A one-time setup of your computer: the code, one conda
 environment with every tool, and the safety checks.
-**Why does it matter?** Everyone runs the same tested tool versions, so a
+
+### Why does it matter?
+
+Everyone runs the same tested tool versions, so a
 build made on your laptop matches one made on anyone else's.
-**What do I do?** Three things: install conda, clone, run one setup script.
+
+### What do I do?
+
+Three things: install conda, clone, run one setup script.
 About 20 minutes, mostly waiting.
 
 Works on macOS (Apple Silicon or Intel) and on Windows through WSL2. Docker is
-not needed.
+not needed (see [Why conda and not Docker?](#why-conda-and-not-docker) below).
 
 ```mermaid
 flowchart LR
@@ -19,6 +27,45 @@ flowchart LR
 ```
 
 *Setup in five boxes. The setup script does the heavy lifting.*
+
+## Why conda and not Docker?
+
+> [!WARNING]
+> **The Nextstrain Docker runtime is no longer supported for this pipeline.**
+> Older instructions (the previous `tutorial/README.md` and tutorial slides)
+> set things up with Docker Desktop, `nextstrain setup docker` and
+> `nextstrain shell`. If you still have that setup, switch to the conda
+> environment below.
+
+Earlier versions of this pipeline ran inside the Nextstrain Docker runtime. In
+practice, lab members ran into two problems with it:
+
+1. **Viewing builds locally was unreliable.** `nextstrain view` serves the
+   trees from inside the Docker container on `localhost`, and connecting a
+   web browser to that address often failed, especially on Windows, where the
+   container sits behind both Docker Desktop and WSL2.
+2. **The reports need more than the Docker image has.** The surveillance
+   report and run report use extra Python packages (see the disclaimer below).
+
+The custom conda environment (`pekosz-nextstrain`, built by
+`scripts/build_env.sh`) fixes both. Every tool runs directly in your terminal,
+so `auspice view` serves the trees at <http://localhost:4000> with no container
+in between, and the environment contains every dependency of the builds *and*
+the reports, with tested versions that are the same on macOS and WSL.
+
+> [!CAUTION]
+> **Disclaimer: Docker may not support report generation.** The Nextstrain
+> Docker image provides the tools for the tree builds (Snakemake, augur,
+> Nextclade), but it may not include the additional dependencies the
+> reporting stages need: Altair and vl-convert (figures), marimo (the live
+> report app), itables (interactive tables), python-pptx (the slide deck),
+> openpyxl (the Excel workbook) and matplotlib (the run report). Inside Docker,
+> the `surveillance_report` rule and `marimo run scripts/report.py` may fail,
+> and the end-of-run report may only print a warning. Use the conda
+> environment for every run. If you must use Docker for a one-off build, run
+> it with `--config surveillance_report=false` and build the report afterwards
+> from the conda environment with `python scripts/report.py`
+> ([Step 4](Step-4-Reports-and-Outputs#surveillance-report)).
 
 ## What you need
 
@@ -149,5 +196,10 @@ version changes in the commit message. Every run records its tool versions
 - **The script warns the repository is on the Windows drive:** re-clone
   inside WSL (`cd ~ && git clone ...`).
 - **`core.hooksPath` prints nothing:** run `git config core.hooksPath .githooks`.
+- **I set up with Docker from the older instructions.** You don't need to
+  uninstall Docker, but don't run the pipeline from `nextstrain shell` anymore.
+  Follow steps 1 to 4 on this page, then use `conda activate pekosz-nextstrain`
+  in place of `nextstrain shell`, and `auspice view` in place of
+  `nextstrain view`. See [Why conda and not Docker?](#why-conda-and-not-docker).
 
 **Next step →** [Tutorial 1: Your First Build](Tutorial-1-Your-First-Build)

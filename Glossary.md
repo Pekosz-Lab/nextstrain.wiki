@@ -1,8 +1,16 @@
 # Glossary
 
-**What is this?** Short definitions of every term this wiki uses.
-**Why does it matter?** Half of learning a pipeline is learning its words.
-**What do I do?** Look a term up when a page uses it.
+### What is this?
+
+Short definitions of every term this wiki uses.
+
+### Why does it matter?
+
+Half of learning a pipeline is learning its words.
+
+### What do I do?
+
+Look a term up when a page uses it.
 
 ```mermaid
 flowchart LR
@@ -22,6 +30,7 @@ flowchart LR
 | **Build** | One tree with its metadata, e.g. H3N2 HA. This pipeline makes 24 segment builds and 3 whole-genome builds. |
 | **Clade / subclade** | A named branch of the tree (e.g. J.2), assigned by Nextclade from the HA segment. |
 | **Clock filter** | Removing tips that sit too far from the molecular-clock expectation (`--clock-filter-iqd`). |
+| **Conda environment** | A self-contained set of tools and their exact versions. This pipeline uses one called `pekosz-nextstrain`, built by `bash scripts/build_env.sh` and switched on with `conda activate pekosz-nextstrain`. |
 | **Config** | Settings files in `config/` (references, colors, report options, tutorial/production switches) that change what the pipeline does without changing code. |
 | **Control** | A no-template or water sample (NTC, water...) run alongside specimens; never a patient sample. |
 | **Coverage** | Fraction of the reference a sequence covers (Nextclade); builds keep ≥ 0.9. |
@@ -35,6 +44,7 @@ flowchart LR
 | **JHH** | Johns Hopkins Hospital network; source of the clinical sequences (Mostafa Lab). |
 | **Metadata** | The table describing each specimen (ID, run, date, passage). |
 | **Nextclade** | Tool that aligns sequences, assigns clades and scores quality. |
+| **Nextstrain Docker runtime** | Nextstrain's prepackaged container (`nextstrain shell`). Used by older versions of this pipeline; no longer supported here ([why](Getting-Started#why-conda-and-not-docker)). |
 | **Nextstrain** | The open-source project (and website) for real-time pathogen tracking that Augur and Auspice belong to. |
 | **Passage history** | How a virus was grown before sequencing (`vtm` = sequenced directly from viral transport medium; `E3` = three passages in eggs). |
 | **Profile** | A saved set of Snakemake options (`profiles/default/`). |

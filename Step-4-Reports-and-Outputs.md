@@ -1,11 +1,19 @@
 # Step 4: Reports & Outputs
 
-**What is this?** Everything a run produces: the trees, the surveillance
+### What is this?
+
+Everything a run produces: the trees, the surveillance
 report for the lab, and the run report about the run itself.
-**Why does it matter?** The surveillance report is what the lab reads; the
+
+### Why does it matter?
+
+The surveillance report is what the lab reads; the
 run report and provenance let anyone trace a number back to the exact data,
 code and tools that made it.
-**What do I do?** Nothing to trigger them: both reports are built at the end
+
+### What do I do?
+
+Nothing to trigger them: both reports are built at the end
 of every run. Open them, read them, and keep them confidential.
 
 ```mermaid
@@ -89,6 +97,13 @@ marimo edit scripts/report.py                  # notebook view, to add or change
 snakemake --cores 8 --config surveillance_report=false   # skip it during a run
 ```
 
+> [!CAUTION]
+> **Build reports from the `pekosz-nextstrain` conda environment, not the
+> Nextstrain Docker runtime.** The Docker image may not include the extra
+> packages the reports need (Altair, vl-convert, marimo, itables, python-pptx,
+> openpyxl, matplotlib), so report generation may fail there. See
+> [Why conda and not Docker?](Getting-Started#why-conda-and-not-docker).
+
 **Adding a plot or table:** write an `item_*` function in `scripts/report.py`
 that returns a `Chart` or `Table` with title and caption, and list it in
 `report_layout()`. It then appears in the HTML report, the deck, the exports
@@ -165,6 +180,10 @@ which build to Nextstrain and when.
 - **The report step failed.** Read `.run/logs/surveillance_report/surveillance_report.log`.
   If it says the attribution is missing, the report script was edited
   incorrectly; tell the maintainer.
+- **`ModuleNotFoundError` (altair, marimo, pptx, openpyxl...).** You are
+  probably inside the Nextstrain Docker runtime (`nextstrain shell`) or the
+  conda environment is not active. Leave the Docker shell, run
+  `conda activate pekosz-nextstrain`, then `bash scripts/build_env.sh --check`.
 - **"WARNING: run report failed".** The run itself is fine; rerun
   `python scripts/run_report.py --run-id <RUN_ID>`.
 - **Numbers differ from last week's report.** Check the `as-of` date and

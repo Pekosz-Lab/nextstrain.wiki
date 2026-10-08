@@ -1,12 +1,20 @@
 # Coding with Agents (AI-Assisted Development)
 
-**What is this?** The lab's **policy** for using AI coding assistants (Claude
+### What is this?
+
+The lab's **policy** for using AI coding assistants (Claude
 Code, Codex, Copilot, Cursor...) on this repository. It is a rule set, not a
 suggestion.
-**Why does it matter?** Garbage code makes garbage analyses, and garbage
+
+### Why does it matter?
+
+Garbage code makes garbage analyses, and garbage
 analyses make garbage science. An agent can write a plausible change to a
 filter or a clock rate in seconds that silently changes every tree.
-**What do I do?** Follow Rule #1, the review process and the checklist below.
+
+### What do I do?
+
+Follow Rule #1, the review process and the checklist below.
 Agents themselves read [`.agents/AGENTS.md`](https://github.com/Pekosz-Lab/nextstrain/blob/main/.agents/AGENTS.md).
 
 ## Rule #1 (non-negotiable)

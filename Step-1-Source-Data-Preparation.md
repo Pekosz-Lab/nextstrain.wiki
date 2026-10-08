@@ -1,10 +1,18 @@
 # Step 1: Source Data Preparation
 
-**What is this?** Building the `source/` folder: the three files the pipeline
+### What is this?
+
+Building the `source/` folder: the three files the pipeline
 reads.
-**Why does it matter?** Everything downstream trusts these files. A wrong date
+
+### Why does it matter?
+
+Everything downstream trusts these files. A wrong date
 or a mislabelled control here ends up in every tree and in the report.
-**What do I do?** Get access, then build the two JHH files with one script and
+
+### What do I do?
+
+Get access, then build the two JHH files with one script and
 add the GISAID vaccine file. The hands-on walk-throughs are
 [Tutorial 2](Tutorial-2-Adding-a-New-Sequencing-Run) (new sequencing run) and
 [Tutorial 3](Tutorial-3-Updating-Vaccine-Strains) (vaccine strains). This page
@@ -111,7 +119,7 @@ that year**. A re-run may have one extra letter: `IV25Run11b`.
 
 | Rule | Details |
 |---|---|
-| File name | Must contain the run name. Use `ConsensusIV26Run8.fasta`. Extensions `.fasta`, `.fa`, `.fas`, `.fna`. |
+| File name | Use the Mostafa Lab convention `ConsensusIV26Run8.fasta`. Other names are accepted if they contain the run name ([how the run name is read](#how-the-run-name-is-read)). Extensions `.fasta`, `.fa`, `.fas`, `.fna` (any case). |
 | One per run | Two files that resolve to the same run name stop the script. Copy the file itself, not the whole run folder. |
 | Location | Directly in `runs/`, not inside a subfolder. |
 | Content | Plain-text FASTA: each record is a header line starting with `>`, then the sequence on one or more lines. **Never open and save it in Word, Excel or TextEdit.** |
@@ -120,6 +128,41 @@ that year**. A re-run may have one extra letter: `IV25Run11b`.
 | Segment number | `1` to `8` (table below). |
 | Sequence | `A C G T` and ambiguity codes `R Y S W K M B D H V N`. Lower case is converted; gaps `-` are removed. |
 | Controls | Named after the run, e.g. `IV25Run6NTC_3`. Any non-JH ID containing `NTC`, `NEG`, `BLANK`, `WATER`, `H2O`, `CTRL`, `CONTROL`, `PTC` or `POS` is treated as a control. |
+
+### How the run name is read
+
+**Naming convention.** The `Consensus` + run name + `.fasta` naming scheme
+(`ConsensusIV#Run#.fasta`, e.g. `ConsensusIV26Run8.fasta`) was defined by the
+**Mostafa Lab** and is the name to use. The script does not require it: any
+file name that contains the run name is accepted, with a `[NOTE]` saying how it
+was read.
+
+How the script finds the run in a file name:
+
+1. It looks for **`IV` + 2-digit year + `Run` + number (1-3 digits)**
+   anywhere in the name, in upper or lower case. Nothing may separate the
+   parts (`IV26_Run8` is not read).
+2. One letter straight after the number marks a re-run (`IV25Run11b`), but
+   only if no other letter follows it, so `IV26Run7final` is run `IV26Run7`.
+3. The name is standardized: leading zeros are removed and the letter is made
+   lower case (`iv26run008B` → `IV26Run8b`). This standard name is looked up in
+   `run_dates.csv` and written to the `sequencing_run` column.
+4. If a name contains two run names, the first one is used.
+5. **The run comes only from the file name.** The headers inside are not
+   checked against it, so run 9's sequences saved as `ConsensusIV26Run8.fasta`
+   are labelled run 8. The only hints are the specimen-year WARNING and the
+   "changes run" NOTE in the comparison with `source/`.
+
+| File name | Read as |
+|---|---|
+| `ConsensusIV26Run8.fasta` (convention) | `IV26Run8` |
+| `IV26Run8.fa`, `iv26run8.FASTA`, `JHH_IV26Run8_consensus.fna`, `IV26Run008.fasta` | `IV26Run8` (NOTE) |
+| `ConsensusIV25Run11B.fasta` | `IV25Run11b` |
+| `IV26Run7final.fasta`, `IV26Run7_final.fasta` | `IV26Run7` |
+| `IV26Run8 (1).fasta` next to `ConsensusIV26Run8.fasta` | Both `IV26Run8`: STOPPED, two files for one run |
+| `IV26Run8v2.fasta` | `IV26Run8v` (a letter followed by a digit counts as the re-run letter); STOPPED, no date. Use `IV26Run8_v2` |
+| `IV26_Run8`, `IV-26-Run8`, `IV26 Run 8`, `IV2026Run8`, `Run8_IV26` | STOPPED: no run name found |
+| `ConsensusIV26Run8.fasta.txt`, `ConsensusIV26Run8.fasta.gz` | **Not read** (only a WARNING): the whole run is left out. Rename or unzip to `.fasta` |
 
 **Segment numbering.** Numbers follow the GenBank references used for genome
 assembly upstream, so segments 1 and 2 swap names between influenza A and B.
@@ -155,9 +198,12 @@ IV26Run8,2026-10-06,3 samples re-extracted
 | `sequencing_run` | Run name as in the FASTA file name, e.g. `IV26Run8` |
 | `date` | The date the sequencing team gives for that run, `YYYY-MM-DD`. Excel's `10/6/2026` (month/day/year) is also read and converted. Not in the future, not before 2015. One date per run. |
 | `notes` | Optional free text, not used by the pipeline |
+| Same run twice | Different dates: STOPPED. Same date: WARNING; delete one row |
 | Order | Any; new runs usually go at the bottom |
 | Saving from Excel | *File > Save As > CSV UTF-8 (Comma delimited) (.csv)*; choose **Keep Current Format** if asked. Never save as `.xlsx`. |
 | Runs without a file yet | Allowed (listed as a NOTE). A row with an empty date is ignored until that run's FASTA is in `runs/`. |
+
+Write it as above. The script is more forgiving, so a slightly different file still works: column names `run`/`run_name` and `run_date`, any capitalization, tab or semicolon separators, Windows Excel CSV encoding (`[FIXED]`), and most date formats (`10/6/2026`, `6-Oct-2026`, `Oct 6, 2026`, Excel day numbers such as `46301`, a time after the date). Every date is written out as `YYYY-MM-DD`.
 
 ### What the script writes (`source_prep/output/`)
 
@@ -217,8 +263,10 @@ fields, in this order, separated by `|` (spaces around `|` are fine):
 - **The same segment twice in one run file**: identical copies are merged;
   different versions keep the longer one (fewest `N`) with a WARNING.
 - **Short or low-coverage segments are kept.** The pipeline filters them later
-  ([Step 3](Step-3-Filtering-and-Quality-Control)); the script only reports how
-  many will be dropped.
+  ([Step 3](Step-3-Filtering-and-Quality-Control)). The quality summary only
+  reports them: a table per run (specimens, complete 8/8, partial), segments
+  shorter than the pipeline's `min_lengths`, segments more than 10% `N`, and the
+  total of ambiguous bases. It is skipped until every run has a date.
 - **Run dates out of order** within a year are reported as a NOTE.
 - **Nothing is ever changed** in `runs/`, `run_dates.csv` or `source/`. It
   compares the new files with `source/` and lists new, removed and moved
@@ -235,7 +283,7 @@ starts with a label:
 |---|---|---|
 | `[OK]` | All good | Nothing |
 | `[NOTE]` | Information, e.g. new or re-sequenced specimens | Skim it |
-| `[FIXED]` | Harmless formatting fixed in the output (Windows line endings, lower-case bases, Excel dates); originals untouched | Nothing |
+| `[FIXED]` | Harmless formatting fixed in the output (Windows line endings, unusual text encoding, lower-case bases, gaps and spaces in sequences, text after the header name, `jh` → `JH`, exact duplicate records, dates not in `YYYY-MM-DD`); originals untouched | Nothing |
 | `[WARNING]` | Handled, but a person should know | Read it (below) |
 | `[PROBLEM]` | Must be fixed; nothing is written until it is | Follow the **HOW TO FIX** line |
 
@@ -243,13 +291,17 @@ starts with a label:
 
 | Warning starts with | What to do |
 |---|---|
-| `POSSIBLE CONTAMINATION: ... negative control produced sequence` | **Tell the sequencing team and Dr. Pekosz.** The control is left out, but the run's specimens may need checking before you trust the builds. |
+| `POSSIBLE CONTAMINATION: ... negative control produced sequence` | **Tell the sequencing team and Dr. Pekosz.** The control is left out, but the run's specimens may need checking before you trust the builds. If a line ends `its name says run X`, the control is named after a different run than the file it is in: check that the right file is in `runs/`. |
 | `... sequences skipped because the name is not <ID>_<segment number>` / `segment number is not 1 to 8` / `empty` / `characters that are not DNA bases` | Those sequences are left out, the rest is used. Tell the sequencing team if there are many. |
 | `... appear(s) twice in this file with different sequences` | The longer one is kept. Mention it to the sequencing team. |
 | `... specimen IDs do not match the run year` | Check that the file in `runs/` is the right run. |
 | `... specimens in source/ now will NOT be in the new files` | Expected the first time (old rows without sequences, controls). Otherwise check every run file is in `runs/`. |
 | `run_dates.csv line N: ... is a 2026 run but its date is ...` | Check the date on SharePoint and fix it. |
-| `Ignoring runs/...` | A non-FASTA file or empty folder is in `runs/`. Move it out. |
+| `... is listed twice in run_dates.csv (... same date)` | Delete one of the rows (on SharePoint too). |
+| `... ID(s) does not look like a JH specimen ID or a control` | Kept in the output. Check it against the run sheet: a control goes in `config/exclude.tsv`; a misnamed specimen is renamed by the sequencing team. |
+| `source/JHH_metadata.txt has no 'sequence_ID' column` | Comparison skipped. Fine the first time; the new files replace it. |
+| `Could not remove the old ... Do NOT copy it to source/` | Do not copy it. Close any program that has it open, delete it by hand, run again. |
+| `Ignoring runs/...` | A non-FASTA file or empty folder is in `runs/`. Move it out. If it is a run saved as `.fasta.txt` or `.fasta.gz`, that run is left out: rename or unzip it to `.fasta`. |
 
 ### Problems (`RESULT: STOPPED`)
 
@@ -263,7 +315,7 @@ starts with a label:
 | `The first line of run_dates.csv must name the columns` | Make it exactly `sequencing_run,date,notes`. |
 | `Found run_dates.xlsx but not run_dates.csv` | Excel: *File > Save As*, *CSV UTF-8 (Comma delimited)*, name `run_dates.csv`. |
 | `source_prep/run_dates.csv does not exist` / `run_dates.csv is empty` | Copy it from SharePoint into `source_prep/`. |
-| `Cannot find a run name in the file name runs/...` | Rename to `ConsensusIV##Run#.fasta`. An old combined `JHH_sequences.fasta` does not belong in `runs/`. |
+| `Cannot find a run name in the file name runs/...` | Rename to `ConsensusIV##Run#.fasta` ([how the run name is read](#how-the-run-name-is-read)). An old combined `JHH_sequences.fasta` does not belong in `runs/`. |
 | `2 files are for the same run IV26Run8` | Keep one file per run. Ask the sequencing team if unsure which. |
 | `The folder runs/IV26Run8/ contains FASTA files` | You copied the whole run folder. Move the FASTA itself into `runs/`, remove the folder. |
 | `There are no run FASTA files in source_prep/runs/` / `The folder source_prep/runs/ does not exist` | Copy the run files from SharePoint. |
@@ -294,8 +346,9 @@ starts with a label:
 2. Collect the original consensus FASTA of every past run from the Mostafa Lab
    folders into SharePoint `runs/`, named `ConsensusIV##Run#.fasta`.
 3. Create `run_dates.csv` from the current metadata file (one row per run),
-   check it, then upload it to SharePoint. It refuses to overwrite an existing
-   `run_dates.csv`:
+   check it, then upload it to SharePoint. If the old file has several dates
+   for one run, the earliest is used and all of them are listed in `notes`. It
+   refuses to overwrite an existing `run_dates.csv`:
 
    ```shell
    python scripts/prepare_source.py --bootstrap-dates source/JHH_metadata.txt
@@ -313,7 +366,7 @@ conda environment.
 
 **Changing settings.** Everything adjustable is in the `SETTINGS` block at the
 top of `scripts/prepare_source.py`: folder names, `passage_history`, the
-control-name pattern, the contamination threshold (200 bases), the minimum
+run-name pattern (`RUN_NAME`), the control-name pattern, the contamination threshold (200 bases), the minimum
 lengths (keep them in step with `min_lengths` in the `Snakefile`) and accepted
 date formats. Changing what goes into the output files (columns, IDs, which
 records are kept) changes what the pipeline builds: a Tier 3 change

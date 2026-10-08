@@ -1,11 +1,19 @@
 # Step 5: Reviewing & Publishing Builds
 
-**What is this?** Looking at every tree yourself, then uploading it to
+### What is this?
+
+Looking at every tree yourself, then uploading it to
 Nextstrain by hand.
-**Why does it matter?** A tree on nextstrain.org is read by people who trust
+
+### Why does it matter?
+
+A tree on nextstrain.org is read by people who trust
 it. Problems a computer cannot judge (a strange clade, a sample in the wrong
 place, a field that should not be visible) are caught here.
-**What do I do?** Open each build locally, work through the checklist, upload
+
+### What do I do?
+
+Open each build locally, work through the checklist, upload
 to the private group, check online, and only then (with approval) publish.
 
 > [!IMPORTANT]
@@ -42,6 +50,15 @@ auspice view --datasetDir auspice/vic
 
 Or drag a build's JSON and its `_tip-frequencies.json` into
 <https://auspice.us> (files stay in your browser).
+
+> [!NOTE]
+> Use `auspice view` from the `pekosz-nextstrain` conda environment, not
+> `nextstrain view` from the Docker runtime. Under Docker, the viewer runs
+> inside a container and the browser often cannot reach its `localhost`
+> address, especially on WSL. With conda there is no container: on WSL, open
+> <http://localhost:4000> in your normal Windows browser. If the page still
+> won't load, use <https://auspice.us>, which needs no local server.
+> ([Why conda and not Docker?](Getting-Started#why-conda-and-not-docker))
 
 ## 2. Review checklist
 
@@ -116,6 +133,9 @@ notebook or upload log). Nothing records this automatically.
 
 ## Troubleshooting / FAQ
 
+- **`localhost:4000` won't load.** Make sure `auspice view` is still running
+  in a terminal with `pekosz-nextstrain` active (not `nextstrain view` inside
+  Docker). Otherwise, drag the JSONs into <https://auspice.us>.
 - **`nextstrain` asks me to log in every time.** The upload scripts call
   `nextstrain login` themselves; that is expected.
 - **Upload refused / permission denied.** Ask the maintainer to add you to the

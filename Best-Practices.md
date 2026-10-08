@@ -1,10 +1,18 @@
 # Best Practices
 
-**What is this?** The lab's standards for changing code, handling data,
+### What is this?
+
+The lab's standards for changing code, handling data,
 committing and sharing, as checklists.
-**Why does it matter?** The builds must stay correct and the lab must stay
+
+### Why does it matter?
+
+The builds must stay correct and the lab must stay
 within its data agreements after the people who built them have moved on.
-**What do I do?** Read the golden rules once. Before any change, find its tier
+
+### What do I do?
+
+Read the golden rules once. Before any change, find its tier
 and follow that checklist.
 
 ## Golden rules

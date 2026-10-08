@@ -1,10 +1,18 @@
 # Step 2: Running the Pipeline
 
-**What is this?** One Snakemake command that builds all 27 trees and the
+### What is this?
+
+One Snakemake command that builds all 27 trees and the
 reports from the files in `source/`.
-**Why does it matter?** Snakemake runs every step in the right order and only
+
+### Why does it matter?
+
+Snakemake runs every step in the right order and only
 reruns what changed, so a run is repeatable and resumable.
-**What do I do?** Archive the previous run, dry-run, run, then check the
+
+### What do I do?
+
+Archive the previous run, dry-run, run, then check the
 result.
 
 > **Snakemake** is the workflow tool that runs the pipeline. It is made of

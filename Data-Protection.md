@@ -1,11 +1,19 @@
 # Data Protection: GISAID & JHH
 
-**What is this?** What data is restricted, where it may live, the automatic
+### What is this?
+
+What data is restricted, where it may live, the automatic
 checks that keep it off GitHub, and what to do if something goes wrong.
-**Why does it matter?** The code is public; the data must never be. Breaching
+
+### Why does it matter?
+
+The code is public; the data must never be. Breaching
 the GISAID agreement can cost the lab (and you) GISAID access, which the
 vaccine-strain step depends on. JHH data is unpublished patient-sample data.
-**What do I do?** Keep raw data in its allowed folders, keep the git hooks
+
+### What do I do?
+
+Keep raw data in its allowed folders, keep the git hooks
 on, and read the guard's message if it ever stops you.
 
 ## What is protected

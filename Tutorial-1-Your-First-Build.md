@@ -11,6 +11,14 @@ surveillance report, using exactly the same workflow as a production run.
 
 📽️ Supplemental slides: <https://elginakin.github.io/posts/content/pekosz_nextstrain/>
 
+> [!IMPORTANT]
+> This tutorial uses the `pekosz-nextstrain` **conda** environment. Earlier
+> versions of the tutorial offered the Nextstrain **Docker** runtime
+> (`nextstrain shell`). It is no longer supported: viewing trees locally was
+> unreliable (especially on WSL), and Docker may not support the report steps.
+> If any older material tells you to install Docker, follow
+> [Getting Started](Getting-Started#why-conda-and-not-docker) instead.
+
 ```mermaid
 flowchart LR
     A["Setup done<br/>(Getting Started)"] --> B["Add vaccine.fasta<br/>(or an empty file)"]

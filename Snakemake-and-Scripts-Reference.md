@@ -1,10 +1,18 @@
 # Snakemake & Scripts Reference
 
-**What is this?** Where every rule and script lives, what each does, what it
+### What is this?
+
+Where every rule and script lives, what each does, what it
 calls, and the conventions for writing new ones.
-**Why does it matter?** Changing one rule can change all 27 builds. Knowing
+
+### Why does it matter?
+
+Changing one rule can change all 27 builds. Knowing
 how the files connect tells you what a change will touch.
-**What do I do?** Look things up here; follow the conventions when you add or
+
+### What do I do?
+
+Look things up here; follow the conventions when you add or
 change code. How to *run* the pipeline is on
 [Step 2](Step-2-Running-the-Pipeline).
 

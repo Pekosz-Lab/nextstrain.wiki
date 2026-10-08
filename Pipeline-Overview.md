@@ -1,10 +1,18 @@
 # Pipeline Overview
 
-**What is this?** A map of every stage, from raw sequencing files to a
+### What is this?
+
+A map of every stage, from raw sequencing files to a
 published tree.
-**Why does it matter?** When something looks wrong in a tree, knowing which
+
+### Why does it matter?
+
+When something looks wrong in a tree, knowing which
 stage produced it tells you where to look.
-**What do I do?** Read the diagram, then follow the links in order.
+
+### What do I do?
+
+Read the diagram, then follow the links in order.
 
 ```mermaid
 flowchart TD
