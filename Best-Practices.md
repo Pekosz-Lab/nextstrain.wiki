@@ -154,8 +154,8 @@ what keeps an analysis interpretable.
 | Source | How it arrives | Provenance today | Record by hand |
 |---|---|---|---|
 | JHH run FASTAs + run dates | Mostafa Lab folder → lab SharePoint → `source_prep/` | `run_dates.csv` (run dates); `prep_report.txt` (date, who, checksums) | Nothing extra |
-| GISAID vaccine strains | Manual workset download → `source/vaccine.fasta` | None | Download date, workset name, EPI_SET ID, who (in `source/README.md`, kept with the data) |
-| Nextclade HA/NA datasets | Rule `fetch_hana_datasets`, every run | `pathogen.json` (`version.tag`); git history of `nextclade/`; each snapshot | Nothing |
+| GISAID vaccine strains | Manual workset download → `source/vaccine.fasta` | Each run's provenance file: record count, modified time, SHA-256 of the file used | Download date, workset name, EPI_SET ID if one was generated, who (in `source/README.md`, kept with the data) |
+| Nextclade HA/NA datasets | Rule `fetch_hana_datasets`, every run (git-ignored) | Tag of every dataset used, in each run's provenance file; each snapshot | Nothing |
 | Custom B/Victoria Nextclade datasets | Built by hand from GenBank | Table in `nextclade/README.md` (accession, date) | Update the table when changed |
 | References `config/*/reference_*.gb`, `genome.gb` | GenBank | Accession inside each file | Note replacements in the commit message |
 | Vaccine selection dates `config/*/vaccine.json` | WHO recommendations | Dates in the file | Source in the commit message |

@@ -42,9 +42,12 @@ then to your computer, where one script checks and combines them.*
 
 ## Getting access
 
-- **Lab data (FluCrew):** email Dr. Andy Pekosz ([ADD EMAIL]) to be added to
-  the **FluCrew Team/SharePoint**: [ADD LINK]. This holds the lab master copy
-  of `runs/` and `run_dates.csv`.
+- **Lab data (FluCrew):** email Dr. Andy Pekosz
+  ([apekosz1@jh.edu](mailto:apekosz1@jh.edu)) to be added to the **FluCrew**
+  Team. Its SharePoint folder
+  [00_nextstrain_data](https://livejohnshopkins.sharepoint.com/:f:/r/sites/FluCrew/Shared%20Documents/General/00_nextstrain_data?d=w151b404e51b246a98b19ed315ce9ab22&csf=1&web=1&e=d3CMD1)
+  holds the lab master copy of `runs/` and `run_dates.csv` (the link works
+  only once you are a member).
 - **Raw sequencing output** (one folder per run, e.g. `IV26Run8`): Mostafa Lab
   shared folder
   [Influenza-Surveillance](https://livejohnshopkins-my.sharepoint.com/:f:/r/personal/hmostaf2_jh_edu/Documents/Influenza-Surveillance?csf=1&web=1&e=2sny2s)

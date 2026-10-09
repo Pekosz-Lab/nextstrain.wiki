@@ -123,7 +123,8 @@ Everything a run records about itself is under one hidden folder, `.run/`:
 ├── logs/{rule}/{subtype}_{segment}.log          # stdout + stderr of every job (genome builds: {subtype}.log)
 ├── benchmarks/{rule}/{subtype}_{segment}.tsv    # runtime, peak memory and CPU per job
 ├── run_logs/
-│   ├── {RUN_ID}_provenance.txt                  # start/finish (UTC), host, user, git commit + dirty files, tool versions
+│   ├── {RUN_ID}_provenance.txt                  # start/finish (UTC), host, user, git commit + dirty files, tool versions,
+│   │                                            # input files (records, size, modified, SHA-256), Nextclade dataset tags
 │   └── {RUN_ID}_snakemake_{SUCCESS,FAILED}.log  # copy of Snakemake's main log
 └── reports/
     ├── index.md                                 # every run: status, start, wall clock, jobs, commit
@@ -159,12 +160,13 @@ python scripts/run_report.py --all                    # every run in .run/run_lo
 |---|---|---|
 | Run ID | Every `.run/` file name | Start time, `YYYYMMDDTHHMMSS` |
 | Run provenance: start/finish (UTC), status, host, user, folder, git commit, uncommitted files, tool versions, conda env | `.run/run_logs/{RUN_ID}_provenance.txt` | Each run |
+| Input files used (`JHH_sequences.fasta`, `JHH_metadata.txt`, `vaccine.fasta`): record count, size, last modified (UTC), SHA-256 | `.run/run_logs/{RUN_ID}_provenance.txt` (`== input files ==`) | Run start |
 | Snakemake main log | `.run/run_logs/` | Each run |
 | Per-job logs and benchmarks | `.run/logs/`, `.run/benchmarks/` | Overwritten on rerun |
 | Run report and run history | `.run/reports/` | Each run |
 | Data scan and hook status | Console at run start | Each run |
 | Which sequences each filter removed, and why | `results/*/*/filter_log.tsv` | Each build |
-| Nextclade dataset version | `nextclade/flu/*/*/pathogen.json` (`version.tag`); git history | Each run |
+| Nextclade dataset version (tag) of every dataset used | `.run/run_logs/{RUN_ID}_provenance.txt` (`== nextclade datasets ==`); also `.run/logs/fetch_hana_datasets/` | Run end; HA/NA download |
 | Build date | `auspice/*.json` (`meta.updated`) | Each export |
 | Report date, season, "Prepared by" | `reports/` | Each report |
 | Source prep date, who ran it, input checksums | `source_prep/output/prep_report.txt` | Each `prepare_source.py` run |
@@ -172,8 +174,9 @@ python scripts/run_report.py --all                    # every run in .run/run_lo
 | Code changes, author, date | git history | Each commit |
 
 **Not recorded automatically** (record by hand, [Best Practices](Best-Practices#data-provenance)):
-when and how `vaccine.fasta` was downloaded from GISAID, and who uploaded
-which build to Nextstrain and when.
+when and how `vaccine.fasta` was downloaded from GISAID (the checksum in the
+provenance file identifies *which* file a run used, not where it came from),
+and who uploaded which build to Nextstrain and when.
 
 ## Troubleshooting / FAQ
 

@@ -44,6 +44,13 @@ timeline
   preparation; subclade colors matching the official Nextstrain builds
   (`config/{subtype}/colors.tsv`, `scripts/sync_subclade_colors.py`), fixing
   a `colors` setting in `segments.smk` that was never passed to `augur export`.
+- **October 2026 (known-issues fixes):** GISAID acknowledgement in
+  `config/description.md`; one upload script, `scripts/nextstrain_upload.py`
+  (private by default, `--public` checks the GISAID acknowledgement, typed
+  confirmation), replacing three broken helpers; Nextclade HA/NA datasets
+  git-ignored, with every dataset's tag and the input files' checksums written
+  to the run provenance file (`scripts/record_provenance.py`); tutorial samples
+  confirmed released on GISAID; lab SharePoint link and PI contact filled in.
 
 ## Roadmap
 
@@ -57,15 +64,8 @@ timeline
 
 | Issue | Impact | Suggested fix |
 |---|---|---|
-| `config/description.md` thanks the Mostafa Lab but does not acknowledge GISAID or the vaccine strains' originating/submitting labs | **Blocks public uploads** until fixed | Add a GISAID acknowledgement with the EPI_SET ID |
-| `scripts/PUBLIC_nextstrain_upload_genomes.py` prints "PRIVATE" while uploading to the public group, uploads segments only despite its name, and ends with a stray line that stops it running | Script unusable; misleading | One upload script that asks for confirmation and refuses the public group without an explicit flag |
-| Upload scripts call `nextstrain login` themselves | Minor | Log in separately |
-| `scripts/download_datasets.py` is not valid Python | None (unused) | Delete or retire to `scripts/depreciated/` |
-| No automatic provenance for `source/vaccine.fasta`; Nextclade dataset tags not copied into the run provenance file | Harder to trace a build later | Record by hand ([Best Practices](Best-Practices#data-provenance)); add tags to `onstart` |
-| `nextclade/flu/{h1n1,h3n2,vic}/{ha,na}` are tracked but re-downloaded every run | Every run changes tracked files | Ignore downloaded datasets; record their tags instead |
-| `ingest.smk` docstring says outputs are "complete only" | Misleading: segment builds include incomplete genomes | Fix the docstring |
-| `tutorial/` JHH files are tracked publicly | Must be released samples | Confirm release status |
-| Lab SharePoint link and maintainer contact are placeholders | New users can't find data | Fill in [Step 1](Step-1-Source-Data-Preparation#getting-access) and [Home](Home) |
+| Maintainer email on [Home](Home) is a placeholder | New users can only reach the maintainer through GitHub | Add the maintainer's JHU email |
+| The tanglegram URL formula in `config/description.md` has a stray `}`, hard-codes `PekoszLab` in its second half, omits the `seasonal-flu/` folder and lists segment `m` instead of `mp` | The formula shown on every Nextstrain page gives broken links | Correct the formula text (examples below it are right) |
 
 ## Troubleshooting / FAQ
 

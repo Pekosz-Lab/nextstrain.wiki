@@ -80,16 +80,19 @@ Or drag a build's JSON and its `_tip-frequencies.json` into
 | [`nextstrain.org/groups/PekoszLab`](https://nextstrain.org/groups/PekoszLab) | Private (group members) | Every new build goes here first |
 | [`nextstrain.org/groups/PekoszLab-Public`](https://nextstrain.org/groups/PekoszLab-Public) | Public | Only after review and PI approval |
 
-```shell
-nextstrain login        # your own account; never share credentials
-```
-
-**All builds** (segments + genome per subtype, to `PekoszLab/seasonal/{subtype}`;
-read the script before running it):
+**All builds** with `scripts/nextstrain_upload.py` (8 segments + genome per
+subtype, each with its tip frequencies, to `PekoszLab/seasonal/{subtype}/{build}`):
 
 ```shell
-python scripts/nextstrain_upload_private_genomes.py
+python scripts/nextstrain_upload.py --dry-run           # check files, show the plan; uploads nothing
+python scripts/nextstrain_upload.py                     # private group, all subtypes
+python scripts/nextstrain_upload.py --subtypes h3n2     # private group, one subtype
 ```
+
+The script stops if any build file is missing, runs `nextstrain login` (use
+your own account; never share credentials), shows what goes where, and uploads
+only after you type `yes`. It uploads to the private group unless you add
+`--public` ([section 5](#5-public-release-only-with-approval)).
 
 **One build** (name it, and add any [sidecar files](https://docs.nextstrain.org/en/latest/reference/data-formats.html)
 such as tip frequencies):
@@ -114,11 +117,22 @@ Open each page and repeat a quick look at the checklist.
 1. Dr. Pekosz approves the public release.
 2. `config/description.md` (shown on every Nextstrain page) acknowledges
    GISAID and the originating and submitting laboratories of the
-   vaccine-strain sequences, citing the EPI_SET ID. GISAID requires this. The
-   trees contain vaccine-strain names, dates and mutations derived from GISAID
-   data, but no raw sequences.
-3. Upload to `PekoszLab-Public` (helper: `scripts/PUBLIC_nextstrain_upload_genomes.py`,
-   which currently has known bugs; see [Roadmap & Known Issues](Roadmap-and-Known-Issues)).
+   vaccine-strain sequences. GISAID requires this. The trees contain
+   vaccine-strain names, dates and mutations derived from GISAID data, but no
+   raw sequences. No EPI_SET ID is cited at present; if one is generated for
+   the vaccine strains, add it to that paragraph and rerun the pipeline.
+3. Upload to `PekoszLab-Public`:
+
+   ```shell
+   python scripts/nextstrain_upload.py --public --dry-run   # check first
+   python scripts/nextstrain_upload.py --public
+   ```
+
+   Builds go to `PekoszLab-Public/seasonal-flu/{subtype}/{build}` (the existing
+   public URLs). The script refuses if any build's description lacks the GISAID
+   acknowledgement (it looks for "via the GISAID Initiative"; builds exported
+   before October 2026 lack it, so rerun the pipeline first), and you confirm
+   by typing the group name `PekoszLab-Public`.
 
 Tanglegrams (two trees side by side) work with the URL pattern
 `https://nextstrain.org/groups/{group}/{subtype}/{segment}:groups/{group}/{subtype}/{segment}`,
@@ -179,8 +193,11 @@ or wait for Nextstrain to color it and re-sync.
 - **`localhost:4000` won't load.** Make sure `auspice view` is still running
   in a terminal with `pekosz-nextstrain` active (not `nextstrain view` inside
   Docker). Otherwise, drag the JSONs into <https://auspice.us>.
-- **`nextstrain` asks me to log in every time.** The upload scripts call
-  `nextstrain login` themselves; that is expected.
+- **`nextstrain` asks me to log in every time.** `scripts/nextstrain_upload.py`
+  calls `nextstrain login` itself; that is expected.
+- **"lack the GISAID acknowledgement".** The builds were exported before the
+  acknowledgement was added to `config/description.md`. Rerun the pipeline,
+  then upload.
 - **Upload refused / permission denied.** Ask the maintainer to add you to the
   group with upload rights.
 - **A tree looks wrong after upload.** Upload the corrected JSON to the same

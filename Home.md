@@ -75,8 +75,8 @@ runs every step, and a person reviews the trees before anything is published.*
 | For | Who |
 |---|---|
 | Sequencing files, run dates, which FASTA to use | Dr. Heba Mostafa (Mostafa Lab) |
-| Access to data, contamination warnings, scientific questions, public uploads | Dr. Andy Pekosz |
-| Pipeline errors, code changes, this wiki | Pipeline maintainer: Elgin Akin (until handover; **update at handover**) |
+| Access to data, contamination warnings, scientific questions, public uploads | Dr. Andy Pekosz ([apekosz1@jh.edu](mailto:apekosz1@jh.edu)); lab data: [Step 1](Step-1-Source-Data-Preparation#getting-access) |
+| Pipeline errors, code changes, this wiki | Pipeline maintainer: Elgin Akin ([ADD JHU EMAIL]; GitHub [@elginakin](https://github.com/elginakin)) until handover; **update at handover** |
 
 ## Acknowledgements
 

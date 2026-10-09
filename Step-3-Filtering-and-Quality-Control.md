@@ -144,8 +144,9 @@ types each specimen:
 ### ④ Clades and QC with Nextclade
 
 1. **Datasets.** Each run downloads the latest Nextclade HA and NA datasets
-   (rule `fetch_hana_datasets`); the other six segments use the datasets
-   stored in the repo under `nextclade/flu/{subtype}/{segment}/`.
+   (rule `fetch_hana_datasets`; git-ignored, their tags go into the run's
+   provenance file); the other six segments use the datasets stored in the
+   repo under `nextclade/flu/{subtype}/{segment}/`.
 2. **`nextclade`** runs on every segment.
 3. **`assign_clades`** copies the **HA** clade and subclade onto every
    segment's metadata (matched on `sample_ID`).

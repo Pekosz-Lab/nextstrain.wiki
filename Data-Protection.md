@@ -70,9 +70,10 @@ nextstrain/
 │   ├── report.yaml              surveillance report settings
 │   ├── tutorial.yaml            switches inputs to tutorial/
 │   └── snapshot_clean.yaml      archive + clean after a full build
-├── nextclade/flu/               [tracked] Nextclade datasets; HA/NA re-downloaded every run, custom B/Vic sets
+├── nextclade/flu/               [tracked] Nextclade datasets: custom B/Vic sets, H1N1/H3N2 internal segments
+│                                [ignored] {h1n1,h3n2,vic}/{ha,na}/: re-downloaded every run
 ├── notebooks/                   [tracked] exploratory marimo/Quarto work (legacy Jupyter files kept)
-├── tutorial/                    [tracked] public teaching dataset
+├── tutorial/                    [tracked] public teaching dataset (samples released on GISAID)
 │   └── vaccine.fasta            [ignored] GISAID data; each user supplies their own
 ├── source_prep/                 [tracked] README pointer + .gitignore
 │   ├── runs/, run_dates.csv     [ignored] raw JHH run FASTAs and run dates (master copy on the lab SharePoint)

@@ -45,7 +45,7 @@ All rules live in `workflow/snakemake_rules/`.
 | `ingest.smk` | Types JHH segments, builds fludb, writes per-build inputs | `scripts/flusort/flusort.py`; `fludb/scripts/fludb_inititate.py`, `upload_jhh.py`, `upload_vaccine.py`; `scripts/fludb_download_seasonal_build.py` (→ `fludb/scripts/download.py`); `scripts/fludb_download_seasonal_build_genomes.py` (→ `fludb/scripts/download_concatenated.py`) | `source/flusort_*`, `fludb.db`, `data/{subtype}/{segment}/`, `data/{subtype}/genome/` |
 | `segments.smk` | One build per subtype × segment | `nextclade`; `scripts/assign_clades.py`; `scripts/merge_quality_metrics.py`; `augur` | `results/{subtype}/{segment}/`, `auspice/{subtype}/{segment}.json`, `..._tip-frequencies.json` |
 | `genomes.smk` | Whole-genome build per subtype | `csvtk`; `augur` | `results/{subtype}/genome/`, `auspice/{subtype}/genome.json` |
-| `reports.smk` | Surveillance report; run start/end handlers (provenance, data scan, run report) | `scripts/report.py`; `scripts/run_report.py`; `scripts/data_guard.sh` | `reports/`, `.run/run_logs/`, `.run/reports/` |
+| `reports.smk` | Surveillance report; run start/end handlers (provenance, data scan, run report) | `scripts/report.py`; `scripts/run_report.py`; `scripts/record_provenance.py`; `scripts/data_guard.sh` | `reports/`, `.run/run_logs/`, `.run/reports/` |
 | `snapshot.smk` | Archive and clean the workspace | `scripts/snapshot_clean.sh` | `snapshots/{timestamp}.tar.gz` |
 
 ### Rules in order
@@ -54,7 +54,7 @@ All rules live in `workflow/snakemake_rules/`.
 `upload_vaccines` → `download_segments` → `download_genomes` (+ `ingest_complete`).
 
 **`segments.smk`** (per subtype × segment): `fetch_hana_datasets` (once per
-run) → `nextclade` → `assign_clades` → `merge_quality_metrics` →
+run; downloads the git-ignored HA/NA datasets and logs their tags) → `nextclade` → `assign_clades` → `merge_quality_metrics` →
 `augur_filter` → `align` → `raw_tree` → `refine` → `annotate_traits`,
 `infer_ancestral` → `translate` → `export`; `frequency`.
 
@@ -147,18 +147,18 @@ snakemake --rulegraph | dot -Tpng > rulegraph.png
 | `scripts/merge_quality_metrics.py` | rule `merge_quality_metrics` | Adds Nextclade coverage and QC status to metadata |
 | `scripts/report.py` | rule `surveillance_report`; `marimo run` | Surveillance report (HTML, PowerPoint, tables) |
 | `scripts/run_report.py` | run end handlers | Per-run timing/memory report in `.run/reports/` |
+| `scripts/record_provenance.py` | run start/end handlers; rule `fetch_hana_datasets` | Writes input-file checksums and record counts (start) and Nextclade dataset tags (end) to the provenance file |
 | `scripts/snapshot_clean.sh` | rules `snapshot_clean*` | Archive and clean the workspace |
 | `scripts/data_guard.sh` | git hooks; run start | GISAID/JHH data protection (maintainer only) |
 | `scripts/build_env.sh` | you | Build/check the environment, enable hooks |
 | `scripts/generate_tutorial_dataset.py` | maintainer | Rebuild the tutorial dataset from fludb |
 | `scripts/sync_subclade_colors.py` | maintainer, by hand | Copy the official Nextstrain subclade colors into `config/{subtype}/colors.tsv`; `--check` reports drift ([Subclade colors](Step-5-Reviewing-and-Publishing-Builds#7-subclade-colors)) |
-| `scripts/nextstrain_upload_private.py`, `nextstrain_upload_private_genomes.py`, `PUBLIC_nextstrain_upload_genomes.py` | a person, by hand only | Bulk upload helpers ([Step 5](Step-5-Reviewing-and-Publishing-Builds)) |
+| `scripts/nextstrain_upload.py` | a person, by hand only | Upload all builds to the private group, or to the public group with `--public`; checks files, logs in, asks for typed confirmation ([Step 5](Step-5-Reviewing-and-Publishing-Builds#3-upload-to-the-private-group)) |
 | `scripts/shannon.py` | you | Per-position Shannon entropy of an alignment |
 | `scripts/join-genbank.py`, `join-segments.py` | you | Concatenate GenBank/FASTA segments (from nextstrain/avian-flu, unmodified) |
 | `scripts/pyflute.py`, `scripts/flusort/flusort_split.py` | you | Legacy segment sorting/filtering helpers |
-| `scripts/download_datasets.py` | nothing | Placeholder notes, not valid Python; datasets are fetched by `fetch_hana_datasets` |
 | `fludb/scripts/upload_gisaid.py` | nothing | Bulk GISAID upload; not part of the pipeline |
-| `scripts/depreciated/*` | nothing | Retired (incl. `jhh_unique_strains.py`); kept for reference |
+| `scripts/depreciated/*` | nothing | Retired (incl. `jhh_unique_strains.py`); kept for reference. The folder is git-ignored: scripts retired there in October 2026 (the three old upload scripts, `download_datasets.py`) stay on the maintainer's computer only |
 
 fludb's query options (filters, headers, segments) are documented in
 [`fludb/README.md`](https://github.com/Pekosz-Lab/nextstrain/blob/main/fludb/README.md);

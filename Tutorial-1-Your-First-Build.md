@@ -143,6 +143,9 @@ segment profiles (12 complete genomes, 2 HA-only, 2 NA-only, 3 without HA/NA,
 released on GISAID before committing; the data guard's JHH check needs
 `ALLOW_JHH_DATA=1` ([Data Protection](Data-Protection#if-the-guard-stops-you)).
 
+The current tutorial samples (sequencing runs IV23Run6 to IV26Run7) were
+confirmed released on GISAID by the maintainer in October 2026.
+
 ## Troubleshooting / FAQ
 
 - **A previous production build exists.** Tutorial and production runs share
