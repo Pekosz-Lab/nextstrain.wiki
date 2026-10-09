@@ -67,9 +67,10 @@ Or drag a build's JSON and its `_tip-frequencies.json` into
 - [ ] The newest sequencing run appears (color by `sequencing_run`).
 - [ ] Vaccine strains appear where expected.
 - [ ] Clades and subclades look right (no build entirely "unassigned"; Nextclade dataset updated as expected).
+- [ ] Subclade colors match the official Nextstrain builds: nothing is grey at the bottom of the subclade legend unless it is uncolored on nextstrain.org too ([Subclade colors](#7-subclade-colors)).
 - [ ] No long branches or tips far off the root-to-tip line (Clock view). Candidates for `config/exclude.tsv` are a Tier 2 decision for the maintainer.
 - [ ] Dates look right (no future dates, nothing in the 1900s).
-- [ ] Colorings and filters show only approved fields: clade, subclade, sequencing run, QC. No patient-level fields (age, sex, location).
+- [ ] Colorings and filters show only approved fields: clade, subclade, sequencing run, QC. No patient-level fields (age, sex, location). Builds open colored by subclade; "clade" shows the legacy clade (`legacy-clade`, see [Glossary](Glossary)).
 - [ ] The surveillance report agrees with the trees.
 
 ## 3. Upload to the private group
@@ -131,6 +132,48 @@ notebook or upload log). Nothing records this automatically.
 **Never** upload `data/`, `results/`, FASTA or metadata files. Only
 `auspice/*.json`.
 
+## 7. Subclade colors
+
+**Where they come from.** Every build colors subclades from
+`config/{subtype}/colors.tsv`, which the `export` and `genome_export` rules
+pass to `augur export v2 --colors`. The colored rows are copied from the
+official Nextstrain [seasonal-flu](https://github.com/nextstrain/seasonal-flu)
+builds (`config/<lineage>/ha/auspice_config.json`), so a subclade has the same
+color in our trees as on nextstrain.org. All other subclades are listed in
+shades of grey, light to dark in nomenclature order. Row order is the legend
+order.
+
+**Why they need upkeep.** Nextstrain picks these colors by hand when a
+subclade is designated, and sometimes recolors the existing subclades at the
+same time (every H3N2 color changed when K was added in October 2025). Our
+Nextclade datasets are downloaded fresh every run, so a new subclade shows up
+in our builds right away; its official color only appears after a sync.
+
+**Check and sync (maintainer; a [Tier 2](Best-Practices) change):**
+
+```shell
+python scripts/sync_subclade_colors.py --check --auspice-dir auspice   # report only
+python scripts/sync_subclade_colors.py                                 # rewrite all three colors.tsv
+git diff config/*/colors.tsv                                           # review, then commit
+```
+
+The sync replaces the whole colored block with the official one, moves
+subclades Nextstrain no longer colors into the grey block, and records the
+seasonal-flu commit it copied from in `config/subclade_colors_source.tsv`.
+`colors.tsv` holds data rows only (no header or `#` comment lines); the grey
+block starts at the first `#BDC3C6` row. Hand-picked colors
+in the colored block are replaced on the next sync. `colors.tsv` is an input
+of the export rules, so the next pipeline run re-exports the builds with the
+new colors.
+
+**If a subclade has no color.** The build still finishes. `augur export`
+writes a warning to `.run/logs/export/` (or `.run/logs/genome_export/`), and
+Auspice shows that subclade in grey at the bottom of the legend, in the same
+light grey as the oldest listed subclade. If nextstrain.org has not colored it
+yet either, it is grey there too: give it a fixed grey with
+`python scripts/sync_subclade_colors.py --subtypes <subtype> --add-grey <subclade>`,
+or wait for Nextstrain to color it and re-sync.
+
 ## Troubleshooting / FAQ
 
 - **`localhost:4000` won't load.** Make sure `auspice view` is still running
@@ -142,6 +185,8 @@ notebook or upload log). Nothing records this automatically.
   group with upload rights.
 - **A tree looks wrong after upload.** Upload the corrected JSON to the same
   name; it replaces the old one. Tell anyone who already saw it.
+- **A subclade is grey at the bottom of the legend.** It is missing from
+  `config/{subtype}/colors.tsv`; see [Subclade colors](#7-subclade-colors).
 - **I'm not sure something may go public.** Then it does not, until
   Dr. Pekosz says so ([Data Protection](Data-Protection)).
 

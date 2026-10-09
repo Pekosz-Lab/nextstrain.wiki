@@ -62,6 +62,9 @@ run) → `nextclade` → `assign_clades` → `merge_quality_metrics` →
 `genome_align` → `genome_tree` → `genome_refine` → `genome_traits`,
 `genome_ancestral` → `genome_translate` → `genome_export`; `genome_frequencies`.
 
+`export` and `genome_export` color subclades from `config/{subtype}/colors.tsv`
+([Subclade colors](Step-5-Reviewing-and-Publishing-Builds#7-subclade-colors)).
+
 **`reports.smk`**: `surveillance_report`; handlers `onstart`, `onsuccess`,
 `onerror`.
 
@@ -148,6 +151,7 @@ snakemake --rulegraph | dot -Tpng > rulegraph.png
 | `scripts/data_guard.sh` | git hooks; run start | GISAID/JHH data protection (maintainer only) |
 | `scripts/build_env.sh` | you | Build/check the environment, enable hooks |
 | `scripts/generate_tutorial_dataset.py` | maintainer | Rebuild the tutorial dataset from fludb |
+| `scripts/sync_subclade_colors.py` | maintainer, by hand | Copy the official Nextstrain subclade colors into `config/{subtype}/colors.tsv`; `--check` reports drift ([Subclade colors](Step-5-Reviewing-and-Publishing-Builds#7-subclade-colors)) |
 | `scripts/nextstrain_upload_private.py`, `nextstrain_upload_private_genomes.py`, `PUBLIC_nextstrain_upload_genomes.py` | a person, by hand only | Bulk upload helpers ([Step 5](Step-5-Reviewing-and-Publishing-Builds)) |
 | `scripts/shannon.py` | you | Per-position Shannon entropy of an alignment |
 | `scripts/join-genbank.py`, `join-segments.py` | you | Concatenate GenBank/FASTA segments (from nextstrain/avian-flu, unmodified) |

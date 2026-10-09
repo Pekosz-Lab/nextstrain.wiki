@@ -41,7 +41,9 @@ timeline
   may not include the reports' extra dependencies; see
   [Getting Started](Getting-Started#why-conda-and-not-docker)); run provenance and run
   reports; GISAID/JHH data guard; `prepare_source.py` replacing manual source
-  preparation.
+  preparation; subclade colors matching the official Nextstrain builds
+  (`config/{subtype}/colors.tsv`, `scripts/sync_subclade_colors.py`), fixing
+  a `colors` setting in `segments.smk` that was never passed to `augur export`.
 
 ## Roadmap
 

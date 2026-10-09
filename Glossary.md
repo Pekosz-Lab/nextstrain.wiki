@@ -28,7 +28,7 @@ flowchart LR
 | **Auspice** | The viewer that shows the trees, on nextstrain.org or locally (`auspice view`). |
 | **Auspice JSON** | The file Auspice reads: one per build, in `auspice/`, plus a `_tip-frequencies.json` sidecar. |
 | **Build** | One tree with its metadata, e.g. H3N2 HA. This pipeline makes 24 segment builds and 3 whole-genome builds. |
-| **Clade / subclade** | A named branch of the tree (e.g. J.2), assigned by Nextclade from the HA segment. |
+| **Clade / subclade** | Named branches of the tree, assigned by Nextclade from the HA segment. **Subclade** is the current name (e.g. J.2, K, D.3.1.1, C.5.6). **Clade** in our trees is Nextclade's `legacy-clade` (e.g. 3C.2a1b.2a.2a.3a.1, 6B.1A.5a.2a.1, V1A.3a.2): Nextclade's own `clade` column now repeats the subclade. |
 | **Clock filter** | Removing tips that sit too far from the molecular-clock expectation (`--clock-filter-iqd`). |
 | **Conda environment** | A self-contained set of tools and their exact versions. This pipeline uses one called `pekosz-nextstrain`, built by `bash scripts/build_env.sh` and switched on with `conda activate pekosz-nextstrain`. |
 | **Config** | Settings files in `config/` (references, colors, report options, tutorial/production switches) that change what the pipeline does without changing code. |
