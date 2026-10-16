@@ -161,32 +161,83 @@ order.
 subclade is designated, and sometimes recolors the existing subclades at the
 same time (every H3N2 color changed when K was added in October 2025). Our
 Nextclade datasets are downloaded fresh every run, so a new subclade shows up
-in our builds right away; its official color only appears after a sync.
+in our builds right away. Its official color only appears after a sync.
 
-**Check and sync (maintainer; a [Tier 2](Best-Practices) change):**
+### How the automatic sync works
+
+The pipeline syncs the colors itself. The rule `sync_subclade_colors`
+(`workflow/snakemake_rules/colors.smk`) runs `scripts/sync_subclade_colors.py`
+once per run, before any tree is exported:
+
+1. It downloads each lineage's official subclade colors from GitHub
+   (`raw.githubusercontent.com`) and looks up the seasonal-flu commit they came
+   from (`api.github.com`).
+2. It replaces the whole colored block of each `colors.tsv` with the official
+   one, and moves subclades Nextstrain no longer colors into the grey block.
+3. It records the seasonal-flu commit and the sync date in
+   `config/subclade_colors_source.tsv`.
+4. It creates the marker `.run/subclade_colors.synced`. Every `export` and
+   `genome_export` job waits for this marker, so all 27 trees are exported
+   with the colors just synced. Snakemake deletes the marker after the last
+   export, so the next build syncs again.
+
+What is printed goes to `.run/logs/sync_subclade_colors/sync_subclade_colors.log`.
+Each subtype shows either `up to date` or one line per change (`+` new color,
+`~` recolored, `>` moved to grey, `-` removed).
+
+Good to know:
+
+- **No login is needed.** The sync downloads public files anonymously. It
+  does not use your Nextstrain or GitHub account, only an internet connection.
+- **It runs only when something is exported.** If every tree is already up to
+  date, Snakemake has nothing to export and skips the sync.
+- **A failed sync never stops the build.** If GitHub cannot be reached, the
+  rule logs a warning and the trees are exported with the colors already in
+  `config/`.
+- **It changes tracked files.** A sync that finds new colors rewrites
+  `config/*/colors.tsv` and `config/subclade_colors_source.tsv` in your
+  working copy. Committing them is a [Tier 2](Best-Practices) change: review
+  `git diff config/` after the run, then commit.
+
+`colors.tsv` holds data rows only (no header or `#` comment lines); the grey
+block starts at the first `#BDC3C6` row. Hand-picked colors in the colored
+block are replaced on the next sync.
+
+### Sync or check by hand
 
 ```shell
-python scripts/sync_subclade_colors.py --check --auspice-dir auspice   # report only
-python scripts/sync_subclade_colors.py                                 # rewrite all three colors.tsv
-git diff config/*/colors.tsv                                           # review, then commit
+snakemake --cores 1 sync_subclade_colors                               # sync now, without building
+snakemake --cores 8 --config sync_subclade_colors=false                # build without syncing
+python scripts/sync_subclade_colors.py --check --auspice-dir auspice   # report only; changes nothing
+git diff config/                                                       # review, then commit
 ```
 
-The sync replaces the whole colored block with the official one, moves
-subclades Nextstrain no longer colors into the grey block, and records the
-seasonal-flu commit it copied from in `config/subclade_colors_source.tsv`.
-`colors.tsv` holds data rows only (no header or `#` comment lines); the grey
-block starts at the first `#BDC3C6` row. Hand-picked colors
-in the colored block are replaced on the next sync. `colors.tsv` is an input
-of the export rules, so the next pipeline run re-exports the builds with the
-new colors.
+Running `sync_subclade_colors` by name leaves the marker in place, so the
+next build re-exports every tree. That is expected and harmless.
+
+### Problems and how to fix them
+
+| What you see | Why | What to do |
+|---|---|---|
+| `WARNING: could not sync subclade colours` in the sync log, often after `URLError` or `Connection refused` | No internet, a firewall or proxy blocks GitHub, or GitHub is down | Nothing breaks: the trees use the existing colors. When you are online, run `snakemake --cores 1 sync_subclade_colors`, then rerun the build so the trees are re-exported with any new colors |
+| The same warning after a Python traceback that is not a network error (`KeyError`, `ERROR: no 'subclade' scale ...`) | Nextstrain changed the layout of its `auspice_config.json`, or the script has a bug | Tell the maintainer, with the log. Until it is fixed, build with `--config sync_subclade_colors=false` to skip the failing step |
+| The build pauses for a minute or two before the first export | The network is slow; each GitHub request waits up to 30 s before giving up | Wait, or skip the sync for that run with `--config sync_subclade_colors=false` |
+| `config/subclade_colors_source.tsv` shows `master` and `unknown` instead of a commit and date | GitHub's anonymous API limit (60 requests an hour per IP address) was reached, typically on a shared server | The colors themselves synced correctly. Run the sync again after an hour to fill in the commit |
+| One subtype's `colors.tsv` changed but `subclade_colors_source.tsv` did not | The sync failed partway through (for example, the network dropped after H3N2) | Run `snakemake --cores 1 sync_subclade_colors` again once online; it completes the rest and updates the record |
+| Unexpected changes to `config/*/colors.tsv` in `git status` after a run | The sync found new official colors. This is the sync working | Review `git diff config/` and commit it. To undo it instead, `git checkout config/` and rerun with `--config sync_subclade_colors=false` |
+| Every tree re-exports even though no data changed | The sync marker was left by a by-hand sync, or `sync_subclade_colors` was switched on or off since the last run (Snakemake reruns a rule whose inputs change) | Expected; let it finish. It happens once |
+| A subclade is grey at the bottom of the legend | It is not in `colors.tsv`, usually because Nextstrain has not colored it yet | See below |
 
 **If a subclade has no color.** The build still finishes. `augur export`
 writes a warning to `.run/logs/export/` (or `.run/logs/genome_export/`), and
 Auspice shows that subclade in grey at the bottom of the legend, in the same
-light grey as the oldest listed subclade. If nextstrain.org has not colored it
-yet either, it is grey there too: give it a fixed grey with
+light grey as the oldest listed subclade. Check with
+`python scripts/sync_subclade_colors.py --check --auspice-dir auspice`. If
+nextstrain.org has not colored it yet either, it is grey there too: give it a
+fixed grey with
 `python scripts/sync_subclade_colors.py --subtypes <subtype> --add-grey <subclade>`,
-or wait for Nextstrain to color it and re-sync.
+or wait for Nextstrain to color it. The next build picks the color up
+automatically.
 
 ## Troubleshooting / FAQ
 
@@ -204,6 +255,9 @@ or wait for Nextstrain to color it and re-sync.
   name; it replaces the old one. Tell anyone who already saw it.
 - **A subclade is grey at the bottom of the legend.** It is missing from
   `config/{subtype}/colors.tsv`; see [Subclade colors](#7-subclade-colors).
+- **`git status` shows changes to `config/*/colors.tsv` after a run.** The
+  automatic color sync found new official colors. Review and commit them; see
+  [Problems and how to fix them](#problems-and-how-to-fix-them).
 - **I'm not sure something may go public.** Then it does not, until
   Dr. Pekosz says so ([Data Protection](Data-Protection)).
 

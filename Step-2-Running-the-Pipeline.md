@@ -80,6 +80,7 @@ Set with `--config key=value` or a file with `--configfile`:
 | `jhh_sequences`, `jhh_metadata`, `vaccine_sequences` | `source/JHH_sequences.fasta`, `source/JHH_metadata.txt`, `source/vaccine.fasta` | Individual input paths |
 | `surveillance_report` | `true` | `false` skips the report |
 | `snapshot_clean` | `false` | `true` archives and cleans after a successful full build |
+| `sync_subclade_colors` | `true` | `false` skips syncing subclade colors from nextstrain/seasonal-flu before export ([Subclade colors](Step-5-Reviewing-and-Publishing-Builds#7-subclade-colors)) |
 
 Ready-made config files: `config/tutorial.yaml` (reads all inputs from
 `tutorial/`), `config/snapshot_clean.yaml` (sets `snapshot_clean: true`).
@@ -112,7 +113,8 @@ The rules live in `workflow/snakemake_rules/snapshot.smk` and run
    `results/` and `config/` (those that exist) into a timestamped folder
    and compresses it to `snapshots/{YYYYMMDDTHHMMSS}.tar.gz`.
 2. Deletes `data/`, `results/`, `reports/`, `auspice/`, `.run/logs/`,
-   `.run/benchmarks/`, `fludb.db` and the `flusort_*` files in `source/`.
+   `.run/benchmarks/`, `fludb.db` and the `flusort_*` files in `source/`
+   and `tutorial/`.
    `.run/run_logs/` and `.run/reports/` are kept, so run history persists.
 
 | Option | Command | When |

@@ -54,7 +54,7 @@ sequenced.
 | `surveillance_report.pptx` | Static slide deck of the same figures and tables |
 | `figures/*.png` | Every figure at 2× resolution |
 | `tables/*.tsv`, `report.xlsx` | Every table behind the report |
-| `report.tsv` | One row per fludb sequence: type, subtype, clade, segment completeness |
+| `report.tsv` | One row per fludb sequence: type, subtype (the build subtype), `subtype_flusort` (flusort's call, e.g. `xxN1`), `subtype_assumed`, clade, segment completeness |
 
 **How to read it** (same order in HTML and deck):
 
@@ -78,9 +78,20 @@ sequenced.
 season starts October 1 of this year, otherwise October 1 of last year (so
 June to September still show the season that just ended).
 
-**Prepared by** shows who ran the pipeline (`nextstrain whoami`, otherwise the
-computer's user name). It is separate from the fixed "Developed by"
-attribution, which the build checks for and must not be removed.
+**Subtype assumed:** a specimen with only HA or only NA called by flusort
+(`H1xx`, `xxN1`, `H3xx`, `xxN2`) is counted as H1N1 or H3N2 and built as such
+(see [Step 3](Step-3-Filtering-and-Quality-Control#download-from-fludb)). The
+report shows this as *subtype assumed* in the specimen journey, the per-run
+QC table (`Subtype assumed` column), the genome completeness table and the
+table captions, and the Methods end with a disclaimer explaining the
+assumption. Both the builds and the report read the rule from
+`config/subtype_assignment.yaml`, so a change there (e.g. if a reassortant
+circulates) changes both together.
+
+**Prepared by** shows who ran the pipeline: the full name of the computer
+account that ran it (macOS, Linux or WSL), otherwise its login name. It is
+separate from the fixed "Developed by" attribution, which the build checks
+for and must not be removed.
 
 **Settings** in `config/report.yaml`: title, subtitle, confidentiality notice,
 notes/callouts, plot date window, runs to leave out of plots, number of

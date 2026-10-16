@@ -19,6 +19,7 @@ change code. How to *run* the pipeline is on
 ```mermaid
 flowchart LR
     SF["Snakefile<br/>wildcards, min_lengths,<br/>rule all"] --> I["ingest.smk"]
+    SF --> C["colors.smk"]
     SF --> S["segments.smk"]
     SF --> G["genomes.smk"]
     SF --> R["reports.smk"]
@@ -26,14 +27,17 @@ flowchart LR
     I -->|"data/{subtype}/{segment}"| S
     I -->|"data/{subtype}/genome"| G
     S -->|"HA Nextclade calls"| G
+    C -->|"colors.tsv"| S
+    C -->|"colors.tsv"| G
     S --> R
     G --> R
     R --> SN
 ```
 
-*The `Snakefile` includes five rule files in this order; arrows show which
-outputs feed which file. `reports.smk` must come after `ingest.smk`, and
-`snapshot.smk` after `reports.smk`.*
+*The `Snakefile` includes six rule files in this order; arrows show which
+outputs feed which file. `colors.smk` must come before `segments.smk` and
+`genomes.smk`, `reports.smk` after `ingest.smk`, and `snapshot.smk` after
+`reports.smk`.*
 
 ## The rule files
 
@@ -42,7 +46,8 @@ All rules live in `workflow/snakemake_rules/`.
 | File | What it does | Calls | Main outputs |
 |---|---|---|---|
 | `Snakefile` | Wildcard constraints (`subtype`: h1n1/h3n2/vic, `segment`: pb2...ns), segment minimum lengths, `rule all` (27 builds + report) | - | - |
-| `ingest.smk` | Types JHH segments, builds fludb, writes per-build inputs | `scripts/flusort/flusort.py`; `fludb/scripts/fludb_inititate.py`, `upload_jhh.py`, `upload_vaccine.py`; `scripts/fludb_download_seasonal_build.py` (→ `fludb/scripts/download.py`); `scripts/fludb_download_seasonal_build_genomes.py` (→ `fludb/scripts/download_concatenated.py`) | `source/flusort_*`, `fludb.db`, `data/{subtype}/{segment}/`, `data/{subtype}/genome/` |
+| `ingest.smk` | Types JHH segments, builds fludb, writes per-build inputs | `scripts/flusort/flusort.py`; `fludb/scripts/fludb_inititate.py`, `upload_jhh.py`, `upload_vaccine.py`; `scripts/fludb_download_builds.py` (→ `fludb/scripts/download.py`, `download_concatenated.py`; reads `config/subtype_assignment.yaml`) | `source/flusort_*`, `fludb.db`, `data/{subtype}/{segment}/`, `data/{subtype}/genome/` |
+| `colors.smk` | Syncs subclade colors from nextstrain/seasonal-flu before any export | `scripts/sync_subclade_colors.py` | `config/{subtype}/colors.tsv`, `config/subclade_colors_source.tsv` |
 | `segments.smk` | One build per subtype × segment | `nextclade`; `scripts/assign_clades.py`; `scripts/merge_quality_metrics.py`; `augur` | `results/{subtype}/{segment}/`, `auspice/{subtype}/{segment}.json`, `..._tip-frequencies.json` |
 | `genomes.smk` | Whole-genome build per subtype | `csvtk`; `augur` | `results/{subtype}/genome/`, `auspice/{subtype}/genome.json` |
 | `reports.smk` | Surveillance report; run start/end handlers (provenance, data scan, run report) | `scripts/report.py`; `scripts/run_report.py`; `scripts/record_provenance.py`; `scripts/data_guard.sh` | `reports/`, `.run/run_logs/`, `.run/reports/` |
@@ -62,7 +67,11 @@ run; downloads the git-ignored HA/NA datasets and logs their tags) → `nextclad
 `genome_align` → `genome_tree` → `genome_refine` → `genome_traits`,
 `genome_ancestral` → `genome_translate` → `genome_export`; `genome_frequencies`.
 
-`export` and `genome_export` color subclades from `config/{subtype}/colors.tsv`
+**`colors.smk`**: `sync_subclade_colors` (once per run, before the first
+export; skip with `--config sync_subclade_colors=false`).
+
+`export` and `genome_export` wait for `sync_subclade_colors`, then color
+subclades from `config/{subtype}/colors.tsv`
 ([Subclade colors](Step-5-Reviewing-and-Publishing-Builds#7-subclade-colors)).
 
 **`reports.smk`**: `surveillance_report`; handlers `onstart`, `onsuccess`,
@@ -141,8 +150,7 @@ snakemake --rulegraph | dot -Tpng > rulegraph.png
 | `fludb/scripts/fludb_inititate.py` | rule `fludb_inititate` | Create the empty `fludb.db` |
 | `fludb/scripts/upload_jhh.py` | rule `upload_genomes` | Load JHH sequences + metadata (`database_origin = mostafa_lab`) |
 | `fludb/scripts/upload_vaccine.py` | rule `upload_vaccines` | Load `vaccine.fasta` (`database_origin = gisaid`) |
-| `scripts/fludb_download_seasonal_build.py` | rule `download_segments` | Runs `fludb/scripts/download.py` per subtype × segment |
-| `scripts/fludb_download_seasonal_build_genomes.py` | rule `download_genomes` | Runs `fludb/scripts/download_concatenated.py` per subtype |
+| `scripts/fludb_download_builds.py` | rules `download_segments` (`--segments`), `download_genomes` (`--genome`) | Writes `data/{subtype}/` from fludb for one subtype: `fludb/scripts/download.py` per segment, or `download_concatenated.py` for the genome. Which fludb subtypes go into each build (incl. assumed `H1xx`/`xxN1`/`H3xx`/`xxN2`) is set in `config/subtype_assignment.yaml`. Replaces `fludb_download_seasonal_build.py` and `fludb_download_seasonal_build_genomes.py` |
 | `scripts/assign_clades.py` | rule `assign_clades` | Copies Nextclade HA clade/subclade onto each segment's metadata |
 | `scripts/merge_quality_metrics.py` | rule `merge_quality_metrics` | Adds Nextclade coverage and QC status to metadata |
 | `scripts/report.py` | rule `surveillance_report`; `marimo run` | Surveillance report (HTML, PowerPoint, tables) |
@@ -152,7 +160,7 @@ snakemake --rulegraph | dot -Tpng > rulegraph.png
 | `scripts/data_guard.sh` | git hooks; run start | GISAID/JHH data protection (maintainer only) |
 | `scripts/build_env.sh` | you | Build/check the environment, enable hooks |
 | `scripts/generate_tutorial_dataset.py` | maintainer | Rebuild the tutorial dataset from fludb |
-| `scripts/sync_subclade_colors.py` | maintainer, by hand | Copy the official Nextstrain subclade colors into `config/{subtype}/colors.tsv`; `--check` reports drift ([Subclade colors](Step-5-Reviewing-and-Publishing-Builds#7-subclade-colors)) |
+| `scripts/sync_subclade_colors.py` | rule `sync_subclade_colors`; maintainer, by hand | Copy the official Nextstrain subclade colors into `config/{subtype}/colors.tsv`; `--check` reports drift ([Subclade colors](Step-5-Reviewing-and-Publishing-Builds#7-subclade-colors)) |
 | `scripts/nextstrain_upload.py` | a person, by hand only | Upload all builds to the private group, or to the public group with `--public`; checks files, logs in, asks for typed confirmation ([Step 5](Step-5-Reviewing-and-Publishing-Builds#3-upload-to-the-private-group)) |
 | `scripts/shannon.py` | you | Per-position Shannon entropy of an alignment |
 | `scripts/join-genbank.py`, `join-segments.py` | you | Concatenate GenBank/FASTA segments (from nextstrain/avian-flu, unmodified) |

@@ -23,7 +23,7 @@ or before proposing a change ([Changing a filter](#changing-a-filter)).
 flowchart TD
     A["Run FASTAs from the sequencing team<br/>(already passed assembly QC)"] --> B["① prepare_source.py<br/>bad records, controls,<br/>specimen in two runs"]
     B --> C["② flusort + fludb upload<br/>untyped, no sequence,<br/>bad vaccine headers"]
-    C --> D["③ download from fludb<br/>subtype not H1N1 / H3N2 / Victoria<br/>genome: not all 8 segments"]
+    C --> D["③ download from fludb<br/>subtype not mapped to a build<br/>(e.g. xxxx)<br/>genome: not all 8 segments"]
     D --> E["④ Nextclade<br/>clade + QC per segment"]
     E --> F{"⑤ augur filter<br/>QC + coverage, length,<br/>exclude.tsv"}
     F -->|removed| X["results/…/filter_log.tsv"]
@@ -47,7 +47,7 @@ report's QC section.*
 | ②a | `flusort` → `upload_genomes` | JHH | Specimens with no BLAST hit on any segment (untyped) | `.run/logs/upload_genomes/upload_genomes.log` (counts only); report: *No sequence data* |
 | ②b | `upload_genomes` (`--require-sequence`) | JHH | Metadata rows with no stored segment | same |
 | ②c | `upload_vaccines` | Vaccines | Headers it cannot parse or map | `.run/logs/upload_vaccines/upload_vaccines.log` |
-| ③a | `download_segments` | All | Subtype not exactly `H1N1`, `H3N2` or `Victoria` | `source/flusort_JHH_metadata.tsv`; report funnel |
+| ③a | `download_segments` | All | Subtype not listed in `config/subtype_assignment.yaml` (e.g. `xxxx`, mixed, Yamagata) | `source/flusort_JHH_metadata.tsv`; report funnel |
 | ③b | `download_genomes` | Genome builds | Fewer than 8 segments stored | Report funnel |
 | ④ | `merge_quality_metrics` | Segment builds | Nothing directly, but a specimen with no HA gets no QC values and fails ⑤ in every segment build | `.run/logs/merge_quality_metrics/` |
 | ⑤a | `augur_filter` | Segment builds | Nextclade QC `bad` or missing, coverage < 0.9 | `results/{subtype}/{segment}/filter_log.tsv` |
@@ -136,8 +136,24 @@ types each specimen:
 
 | Rule | Keeps | Effect |
 |---|---|---|
-| `download_segments` | `subtype` exactly `H1N1`, `H3N2` or `Victoria` (③a) | `H1xx`, `xxN2`, mixed, untyped and Yamagata specimens are in **no** build. Incomplete genomes **are** kept: each segment build gets every specimen with that segment |
-| `download_genomes` | All 8 segments stored (`--complete-genomes`, ③b) | Partial genomes are in segment builds only |
+| `download_segments` | `subtype` listed for the build in `config/subtype_assignment.yaml` (③a): h1n1 = `H1N1`, `H1xx`, `xxN1`; h3n2 = `H3N2`, `H3xx`, `xxN2`; vic = `Victoria` | `xxxx`, mixed, untyped and Yamagata specimens are in **no** build. Incomplete genomes **are** kept: each segment build gets every specimen with that segment |
+| `download_genomes` | Same subtypes, and all 8 segments stored (`--complete-genomes`, ③b) | Partial genomes are in segment builds only |
+
+Both rules run `scripts/fludb_download_builds.py` for their `{subtype}`
+(`--segments` or `--genome`).
+
+**Assumed subtypes.** A specimen with only HA or only NA called (`H1xx`,
+`xxN1`, `H3xx`, `xxN2`) is assumed to be H1N1 or H3N2, because these are the
+only influenza A subtypes circulating seasonally in humans. It goes into that
+subtype's builds (without the segment that was not called), and the report
+labels it *subtype assumed* and explains the assumption in its Methods.
+flusort and fludb keep the original value (e.g. `xxN1`), and so does the
+build metadata. A specimen with neither called (`xxxx`) is not built.
+
+> [!WARNING]
+> If a reassortant (e.g. H1N2 or H3N1) starts circulating, a lone HA or NA
+> call no longer identifies the subtype. Remove the affected values from
+> `assumed` in `config/subtype_assignment.yaml`, or add a build (Tier 2).
 
 ## Stage 3: segment builds (`segments.smk`)
 
@@ -252,7 +268,7 @@ final build*.
 | Report label (short code in *Specimen journey*) | Meaning | Step |
 |---|---|---|
 | No sequence data (`no seq`) | In the input metadata but not in fludb; or, in a build, no matching sequence | ②a/②b, ⑤d |
-| Subtype/lineage not assigned | flusort subtype not exactly H1N1/H3N2/Victoria | ③a |
+| Subtype/lineage not assigned | flusort subtype not mapped to a build in `config/subtype_assignment.yaml` (e.g. `xxxx`) | ③a |
 | No HA segment | No HA sequence, so no HA build and no QC for other segments | ③a, ④ |
 | Failed Nextclade QC / coverage (`QC`) | The reason says which: `coverage 0.85 < 0.9`, `QC status 'bad'`, or `no Nextclade result` | ⑤a |
 | Shorter than minimum length / HA too short (`short`) | Below the segment or genome minimum | ⑤b, ⑤d |
@@ -313,7 +329,8 @@ Filters decide what the lab sees, so changes are controlled. Read
 | Nextclade datasets | rule `fetch_hana_datasets` (HA/NA); `nextclade/flu/{subtype}/{segment}/` for the rest | – | 2 |
 | Control names | `CONTROL_NAME` in `scripts/prepare_source.py` | `control_pattern` in `config/report.yaml` (the two differ today) | 3 |
 | Record checks, re-sequenced specimens | `scripts/prepare_source.py` | [Step 1](Step-1-Source-Data-Preparation) | 3 |
-| Typing, which subtypes get builds | `scripts/flusort/`, `scripts/fludb_download_seasonal_build*.py`, wildcards and `rule all` | [Checklist: adding code](Best-Practices#checklist-adding-code) | 3 |
+| Which flusort calls go into which build (incl. assumed subtypes) | `config/subtype_assignment.yaml` (read by `scripts/fludb_download_builds.py` and `scripts/report.py`) | [Assumed subtypes](#download-from-fludb) | 2 |
+| Typing, which subtypes get builds | `scripts/flusort/`, `config/subtype_assignment.yaml`, wildcards and `rule all` | [Checklist: adding code](Best-Practices#checklist-adding-code) | 3 |
 
 ### `config/exclude.tsv` rules
 
