@@ -23,5 +23,6 @@
 - [Best Practices](Best-Practices)
 - [Data Protection: GISAID & JHH](Data-Protection)
 - [Snakemake & Scripts](Snakemake-and-Scripts-Reference)
+- [How are clade and subclade colors handled](How-Are-Clade-and-Subclade-Colors-Handled)
 - [Glossary](Glossary)
 - [Roadmap & Known Issues](Roadmap-and-Known-Issues)

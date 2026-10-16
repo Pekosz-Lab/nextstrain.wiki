@@ -49,6 +49,7 @@ runs every step, and a person reviews the trees before anything is published.*
 - [Best Practices](Best-Practices): checklists for changes, code, git and sharing
 - [Data Protection: GISAID & JHH](Data-Protection): **read before you touch real data**
 - [Snakemake & Scripts Reference](Snakemake-and-Scripts-Reference)
+- [How are clade and subclade colors handled](How-Are-Clade-and-Subclade-Colors-Handled): from Nextclade call to legend color
 - [Coding with Agents](Coding-with-Agents): policy for AI-assisted development
 - [Glossary](Glossary)
 - [Roadmap & Known Issues](Roadmap-and-Known-Issues)
